@@ -1,0 +1,3685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>نظام أوردر المطعم</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    margin: 0;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+}
+
+.container {
+    width: 100%;
+    max-width: 1500px;
+    margin: auto;
+    min-width: 0;
+}
+
+h1 {
+    background: #222;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    border-radius: 12px;
+    margin: 0 0 15px 0;
+}
+
+.search {
+    width: 100%;
+    padding: 15px;
+    font-size: 20px;
+    border: 2px solid #ccc;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    outline: none;
+}
+
+.search:focus {
+    border-color: #087fdb;
+}
+
+
+/* =========================
+   الأقسام
+========================= */
+
+.section {
+    width: 100%;
+    min-width: 0;
+    background: white;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px #ccc;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+.section-title {
+    grid-column: 1 / -1;
+
+    background: #222;
+    color: white;
+
+    padding: 14px;
+
+    font-size: 21px;
+    font-weight: bold;
+
+    text-align: center;
+
+    min-width: 0;
+}
+
+
+/* =========================
+   الصنف
+========================= */
+
+.item {
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 12px;
+
+    min-height: 85px;
+
+    border-bottom: 1px solid #ddd;
+    border-left: 1px solid #ddd;
+
+    background: white;
+
+    overflow: hidden;
+}
+
+.item > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+
+/* =========================
+   اسم الصنف
+========================= */
+
+.item-name {
+    min-width: 0;
+
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.price {
+    color: #777;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+
+/* =========================
+   الأزرار
+========================= */
+
+.buttons {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    flex: 0 0 auto;
+
+    min-width: 130px;
+
+    direction: rtl;
+}
+
+.buttons button {
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+    min-height: 40px;
+
+    flex: 0 0 40px;
+
+    border: none;
+    border-radius: 8px;
+
+    color: white;
+
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: 0.15s;
+}
+
+.plus {
+    background: #20a84b;
+}
+
+.plus:hover {
+    background: #16883b;
+}
+
+
+/*
+=========================================
+   زر الناقص
+=========================================
+
+   مهم جداً:
+   الزر يبقى أحمر وفعال حتى عند الكمية 0.
+*/
+
+.minus {
+    background: #e52d45;
+    color: white;
+    cursor: pointer;
+}
+
+.minus:hover {
+    background: #c51f35;
+}
+
+/* حتى لو كان disabled لأي سبب */
+.minus:disabled {
+    background: #e52d45;
+    color: white;
+    opacity: 1;
+    cursor: pointer;
+}
+
+.quantity {
+    font-size: 20px;
+    font-weight: bold;
+
+    min-width: 25px;
+    width: 25px;
+
+    text-align: center;
+
+    flex: 0 0 25px;
+}
+
+
+/* =========================
+   وزن المسكوف
+========================= */
+
+.masgoof-box {
+    margin-top: 10px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.masgoof-box input {
+    width: 120px;
+    max-width: 100%;
+
+    padding: 9px;
+
+    font-size: 16px;
+
+    border: 2px solid #087fdb;
+    border-radius: 8px;
+
+    outline: none;
+}
+
+.masgoof-box input:focus {
+    border-color: #20a84b;
+}
+
+.masgoof-unit {
+    color: #555;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.weight-note {
+    color: #777;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+
+/* =========================
+   بيانات الطلب
+========================= */
+
+.order-info {
+    background: white;
+
+    margin-top: 20px;
+
+    padding: 18px;
+
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px #ccc;
+}
+
+.order-info h2 {
+    border-bottom: 2px solid #222;
+
+    padding-bottom: 12px;
+
+    margin-top: 0;
+}
+
+.order-info label {
+    display: block;
+
+    font-weight: bold;
+
+    margin: 12px 0 7px;
+}
+
+.order-info input,
+.order-info select {
+    width: 100%;
+
+    padding: 14px;
+
+    font-size: 18px;
+
+    border: 2px solid #ccc;
+
+    border-radius: 8px;
+
+    outline: none;
+}
+
+.order-info input:focus,
+.order-info select:focus {
+    border-color: #087fdb;
+}
+
+
+/* =========================
+   نوع الطلب
+========================= */
+
+.type-buttons {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.type-btn {
+    border: 2px solid #ccc;
+
+    background: #f5f5f5;
+
+    padding: 14px 8px;
+
+    border-radius: 8px;
+
+    font-size: 17px;
+
+    cursor: pointer;
+}
+
+.type-btn.active {
+    background: #087fdb;
+
+    color: white;
+
+    border-color: #087fdb;
+}
+
+
+/* =========================
+   التوصيل
+========================= */
+
+.delivery-result {
+    margin-top: 12px;
+
+    padding: 15px;
+
+    background: #f0f8ff;
+
+    border-radius: 8px;
+
+    text-align: center;
+
+    font-weight: bold;
+}
+
+.delivery-price {
+    color: #16803c;
+
+    font-size: 24px;
+}
+
+.delivery-error {
+    color: #d62828;
+}
+
+
+/* =========================
+   الأوردر
+========================= */
+
+.order {
+    background: white;
+
+    margin-top: 20px;
+
+    padding: 18px;
+
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px #ccc;
+
+    min-width: 0;
+}
+
+.order h2 {
+    border-bottom: 2px solid #222;
+
+    padding-bottom: 12px;
+
+    margin-top: 0;
+}
+
+.order-item {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        auto
+        auto;
+
+    gap: 15px;
+
+    align-items: center;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #ddd;
+
+    font-size: 17px;
+
+    min-width: 0;
+}
+
+.order-item-name {
+    font-weight: bold;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.order-item-qty {
+    color: #444;
+}
+
+.order-item-price {
+    font-weight: bold;
+}
+
+.delete-item {
+    background: #e52d45;
+
+    color: white;
+
+    border: none;
+
+    width: 35px;
+    height: 35px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    font-size: 18px;
+}
+
+.empty {
+    text-align: center;
+
+    color: #888;
+
+    padding: 20px;
+}
+
+
+/* =========================
+   تفاصيل المسكوف
+========================= */
+
+.masgoof-order {
+    background: #f0f8ff;
+
+    border: 1px solid #b9ddf7;
+
+    padding: 10px;
+
+    border-radius: 8px;
+
+    margin-top: 8px;
+
+    min-width: 0;
+}
+
+.masgoof-line {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 7px 0;
+
+    border-bottom: 1px dashed #aaa;
+
+    min-width: 0;
+}
+
+.masgoof-line:last-child {
+    border-bottom: none;
+}
+
+
+/* =========================
+   الخصم
+========================= */
+
+.discount-box {
+    margin-top: 15px;
+
+    background: #fff8e1;
+
+    border: 2px solid #ffc107;
+
+    padding: 15px;
+
+    border-radius: 10px;
+}
+
+.discount-box label {
+    display: block;
+
+    font-weight: bold;
+
+    margin-bottom: 8px;
+
+    font-size: 18px;
+}
+
+.discount-box select {
+    width: 100%;
+
+    padding: 13px;
+
+    font-size: 18px;
+
+    border: 2px solid #ffc107;
+
+    border-radius: 8px;
+
+    background: white;
+}
+
+.discount-info {
+    margin-top: 10px;
+
+    text-align: center;
+
+    font-weight: bold;
+
+    color: #d35400;
+
+    font-size: 18px;
+}
+
+
+/* =========================
+   الملخص
+========================= */
+
+.summary {
+    margin-top: 15px;
+
+    background: #f7f7f7;
+
+    border-radius: 10px;
+
+    padding: 15px;
+}
+
+.summary-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 7px 0;
+
+    font-size: 18px;
+
+    border-bottom: 1px dashed #ccc;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.discount-value {
+    color: #d62828;
+
+    font-weight: bold;
+}
+
+.final-total {
+    background: #198754;
+
+    color: white;
+
+    font-size: 24px;
+
+    font-weight: bold;
+
+    padding: 15px;
+
+    border-radius: 10px;
+
+    text-align: center;
+
+    margin-top: 10px;
+}
+
+.total {
+    background: #222;
+
+    color: white;
+
+    padding: 18px;
+
+    text-align: center;
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+    border-radius: 10px;
+
+    margin-top: 15px;
+}
+
+.print {
+    width: 100%;
+
+    background: #087fdb;
+
+    color: white;
+
+    border: none;
+
+    padding: 15px;
+
+    border-radius: 8px;
+
+    margin-top: 12px;
+
+    font-size: 18px;
+
+    cursor: pointer;
+}
+
+.print:hover {
+    background: #066bb8;
+}
+
+#printArea {
+    display: none;
+}
+
+
+/* =========================
+   Responsive - Tablet
+========================= */
+
+@media (max-width: 1000px) {
+
+    .section {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* =========================
+   Responsive - Mobile
+========================= */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 5px;
+    }
+
+    h1 {
+        font-size: 23px;
+
+        padding: 15px;
+    }
+
+    .section {
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        width: 100%;
+    }
+
+    .section-title {
+        font-size: 19px;
+    }
+
+    .item {
+        width: 100%;
+
+        min-height: 80px;
+
+        padding: 10px;
+
+        overflow: hidden;
+    }
+
+    .item > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .item-name {
+        font-size: 15px;
+
+        overflow-wrap: anywhere;
+    }
+
+    .buttons {
+        min-width: 130px;
+
+        flex: 0 0 130px;
+
+        gap: 4px;
+
+        direction: rtl;
+    }
+
+    .buttons button {
+        width: 38px;
+        height: 38px;
+
+        min-width: 38px;
+        min-height: 38px;
+
+        flex: 0 0 38px;
+
+        font-size: 23px;
+    }
+
+    .quantity {
+        width: 25px;
+        min-width: 25px;
+
+        flex: 0 0 25px;
+
+        font-size: 19px;
+    }
+
+    .order-item {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+
+        gap: 8px;
+    }
+
+    .type-buttons {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .masgoof-box input {
+        width: 100px;
+    }
+
+    .masgoof-line {
+        flex-direction: column;
+
+        gap: 3px;
+    }
+
+}
+
+
+/* =========================
+   موبايل صغير جداً
+========================= */
+
+@media (max-width: 380px) {
+
+    .item {
+        gap: 5px;
+
+        padding: 8px;
+    }
+
+    .buttons {
+        min-width: 118px;
+
+        flex-basis: 118px;
+
+        gap: 3px;
+
+        direction: rtl;
+    }
+
+    .buttons button {
+        width: 34px;
+        height: 34px;
+
+        min-width: 34px;
+
+        flex-basis: 34px;
+
+        font-size: 20px;
+    }
+
+    .quantity {
+        width: 22px;
+        min-width: 22px;
+
+        flex-basis: 22px;
+
+        font-size: 17px;
+    }
+
+}
+
+
+/* =========================
+   PRINT
+========================= */
+
+@media print {
+
+    body {
+        background: white;
+
+        padding: 0;
+
+        margin: 0;
+    }
+
+    .container {
+        display: none !important;
+    }
+
+    #printArea {
+        display: block;
+
+        width: 100%;
+
+        padding: 20px;
+
+        color: #000;
+    }
+
+    #printArea h1 {
+        background: none;
+
+        color: #000;
+
+        padding: 5px;
+
+        text-align: center;
+
+        margin: 0;
+    }
+
+    .print-header {
+        text-align: center;
+
+        margin-bottom: 20px;
+    }
+
+    .print-line {
+        border-bottom: 1px solid #000;
+
+        margin: 10px 0;
+    }
+
+    .print-info {
+        text-align: right;
+
+        font-size: 17px;
+
+        line-height: 1.8;
+
+        margin-bottom: 10px;
+    }
+
+    .print-info div {
+        border-bottom: 1px dashed #aaa;
+
+        padding: 4px 0;
+    }
+
+    .print-item {
+        display: flex;
+
+        justify-content: space-between;
+
+        gap: 10px;
+
+        padding: 8px 0;
+
+        border-bottom: 1px dashed #aaa;
+
+        font-size: 18px;
+    }
+
+    .print-summary {
+        margin-top: 15px;
+
+        border-top: 2px solid #000;
+
+        padding-top: 10px;
+    }
+
+    .print-summary-row {
+        display: flex;
+
+        justify-content: space-between;
+
+        padding: 5px 0;
+
+        font-size: 17px;
+    }
+
+    .print-grand-total {
+        display: flex;
+
+        justify-content: space-between;
+
+        margin-top: 8px;
+
+        padding: 10px;
+
+        border-top: 2px solid #000;
+
+        font-size: 22px;
+
+        font-weight: bold;
+    }
+
+    .print-fish-details {
+        margin: 5px 0 10px;
+
+        padding: 5px 10px;
+
+        border: 1px solid #aaa;
+    }
+
+    .print-fish-line {
+        display: flex;
+
+        justify-content: space-between;
+
+        padding: 4px 0;
+
+        font-size: 16px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h1>🍽️ نظام أوردر المطعم</h1>
+
+<input
+    class="search"
+    type="text"
+    id="search"
+    placeholder="🔎 ابحث عن الوجبة..."
+>
+
+<div id="menu"></div>
+
+
+<!-- ==================================================
+     بيانات الطلب
+================================================== -->
+
+<div class="order-info">
+
+<h2>📋 بيانات الطلب</h2>
+
+<label>نوع الطلب:</label>
+
+<div class="type-buttons">
+
+<button type="button" class="type-btn active" data-type="delivery">
+🚚 توصيل
+</button>
+
+<button type="button" class="type-btn" data-type="hall">
+🪑 صالة
+</button>
+
+<button type="button" class="type-btn" data-type="pickup">
+📦 استلام
+</button>
+
+</div>
+
+
+<div id="deliveryFields">
+
+<label for="customerPhone">
+📞 رقم التلفون
+</label>
+
+<input
+    type="tel"
+    id="customerPhone"
+    placeholder="مثلاً: 0790000000"
+>
+
+
+<label for="customerArea">
+📍 منطقة التوصيل
+</label>
+
+<input
+    type="text"
+    id="customerArea"
+    list="deliveryAreas"
+    placeholder="اكتب اسم المنطقة"
+    autocomplete="off"
+>
+
+<datalist id="deliveryAreas"></datalist>
+
+
+<div id="deliveryResult" class="delivery-result">
+اكتب اسم المنطقة لحساب التوصيل
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ==================================================
+     الأوردر
+================================================== -->
+
+<div class="order">
+
+<h2>🧾 الأوردر الحالي</h2>
+
+<div id="orderList">
+
+<div class="empty">
+لم يتم اختيار أي صنف بعد
+</div>
+
+</div>
+
+
+<div class="discount-box">
+
+<label for="discount">
+🏷️ الخصم
+</label>
+
+<select id="discount">
+
+<option value="0">بدون خصم</option>
+<option value="5">خصم 5%</option>
+<option value="10">خصم 10%</option>
+<option value="15">خصم 15%</option>
+<option value="20">خصم 20%</option>
+<option value="25">خصم 25%</option>
+<option value="30">خصم 30%</option>
+<option value="35">خصم 35%</option>
+<option value="40">خصم 40%</option>
+
+</select>
+
+<div id="discountInfo" class="discount-info">
+لا يوجد خصم
+</div>
+
+</div>
+
+
+<div class="summary">
+
+<div class="summary-row">
+<span>🍽️ سعر الطلب</span>
+<span><span id="subtotal">0.00</span> د.أ</span>
+</div>
+
+<div class="summary-row">
+<span>🏷️ الخصم</span>
+<span class="discount-value">
+- <span id="discountAmount">0.00</span> د.أ
+</span>
+</div>
+
+<div class="summary-row">
+<span>🚚 التوصيل</span>
+<span><span id="deliveryTotal">0.00</span> د.أ</span>
+</div>
+
+<div class="final-total">
+💰 الإجمالي النهائي:
+<span id="finalTotal">0.00</span>
+د.أ
+</div>
+
+</div>
+
+
+<div class="total">
+المجموع النهائي:
+<span id="total">0.00</span>
+دينار
+</div>
+
+
+<button class="print" id="printOrder">
+🖨️ طباعة الأوردر
+</button>
+
+</div>
+
+</div>
+
+
+<!-- ==================================================
+     منطقة الطباعة
+================================================== -->
+
+<div id="printArea">
+
+<div class="print-header">
+
+<h1>🍽️ أوردر المطعم</h1>
+
+<div id="printDate"></div>
+
+</div>
+
+<div class="print-line"></div>
+
+
+<div class="print-info">
+
+<div>
+📋 نوع الطلب:
+<strong id="printOrderType"></strong>
+</div>
+
+<div id="printPhoneRow">
+📞 رقم التلفون:
+<strong id="printPhone"></strong>
+</div>
+
+<div id="printAreaRow">
+📍 المنطقة:
+<strong id="printAreaName"></strong>
+</div>
+
+<div id="printDeliveryRow">
+🚚 سعر التوصيل:
+<strong id="printDelivery"></strong>
+</div>
+
+</div>
+
+
+<div class="print-line"></div>
+
+<div id="printItems"></div>
+
+
+<div class="print-summary">
+
+<div class="print-summary-row">
+<span>🍽️ سعر الطلب</span>
+<span>
+<span id="printSubtotal">0.00</span> د.أ
+</span>
+</div>
+
+<div class="print-summary-row">
+<span>🏷️ الخصم</span>
+<span>
+- <span id="printDiscount">0.00</span> د.أ
+</span>
+</div>
+
+<div class="print-summary-row">
+<span>🚚 التوصيل</span>
+<span>
+<span id="printDelivery2">0.00</span> د.أ
+</span>
+</div>
+
+<div class="print-grand-total">
+<span>💰 الإجمالي</span>
+<span>
+<span id="printTotal">0.00</span> د.أ
+</span>
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+
+/* ==================================================
+   المنتجات
+================================================== */
+
+const menuData = [
+
+{
+    title: "🍖 التشريب والدولمة",
+    items: [
+
+        ["تشريب لحم", 12],
+        ["قطعة لحم", 8],
+        ["قوزي بدون لحم", 5],
+        ["قوزي بدون دجاج", 4],
+        ["تشريب بدون لحم", 4],
+        ["دلمية لحم", 13],
+        ["دلمية بدون لحم", 5],
+        ["وجبة رز ومرق", 5],
+        ["وجبة رز ومرق (ربع دجاجة)", 6],
+        ["نفر دولمة بدون لحم", 9],
+        ["وجبة القيمة", 3],
+        ["نفر دولمة بلحم", 15],
+        ["قوزي لحم", 13],
+        ["قوزي دجاج فرن", 7],
+        ["قوزي دجاج تنور", 8]
+
+    ]
+},
+
+{
+    title: "فطور صباحي عراقي",
+    items: [
+
+        ["كبة سراي (عدد 3)", 5],
+        ["كبة حامض (عدد 2)", 5],
+        ["كبة موصلي", 5],
+        ["باقلاء بالدهن", 5],
+        ["ملخمة عراقية", 5],
+        ["نفر باجة", 11],
+        ["قيمر عراقي مع كاهي", 7],
+        ["بسطرمة بالبيض", 5],
+        ["بيض مقلي", 2],
+        ["جلي فراي", 5],
+        ["جبن عرب عراقي وجبة", 6],
+        ["كبب عراقي بانواعها", 5],
+        
+    ]
+},
+
+{
+    title: "🍗 الدجاج بتنور",
+    items: [
+
+        ["دجاجة بتنور بصالة", 8],
+        ["دجاجة بتنور سفري", 6],
+        ["نصف دجاجة بتنور بصالة", 4],
+        ["نصف دجاجة بتنور سفري", 3]
+
+    ]
+},
+
+{
+    title: "🍲 أنواع المرق",
+    items: [
+
+        ["مرق فاصولياء", 2],
+        ["مرق تبيسي", 2],
+        ["مرق باميا", 2],
+        ["مرق دجاج", 2],
+        ["شوربة عدس", 1]
+
+    ]
+},
+
+{
+    title: "🍚 أنواع الرز",
+    items: [
+
+        ["رز أبيض", 2],
+        ["رز مشكل", 2.25],
+        ["رز أحمر", 2],
+        ["رز باقلاء", 2.25],
+        ["رز برياني", 2.25]
+
+    ]
+},
+
+{
+    title: "🔥 قسم المشاوي",
+    items: [
+
+        ["كليو كباب", 20],
+        ["نصف كليو كباب", 10],
+        ["كليو تكة لحم", 28],
+        ["نصف كليو تكة لحم", 14],
+        ["كليو تكة دجاج", 16],
+        ["نصف كليو تكة دجاج", 9],
+        ["كليو مشاوي مشكل", 24],
+        ["نصف كليو مشاوي مشكل", 12],
+        ["كليو معلاق", 20],
+        ["نصف كليو معلاق", 10],
+        ["نفر معلاق", 5],
+        ["نفر كباب", 6],
+        ["نفر تكة لحم", 7],
+        ["نفر مشاوي مشكل", 7],
+        ["نفر تكة دجاج", 5]
+
+    ]
+},
+
+{
+    title: "🐟 قسم الأسماك",
+    items: [
+
+        ["وجبة زبيدي مع أرز", 8],
+        ["وجبة دنيس مع الأرز", 8]
+
+    ]
+},
+
+{
+    title: "🥗 المقبلات",
+    items: [
+
+        ["حمص", 1],
+        ["متبل", 1],
+        ["فتوش", 1],
+        ["جاط مقبلات صغير 3 انواع", 3],
+        ["جاط مقبلات كبير 5 انواع", 4],
+        ["سلطة باذنجنية", 1],
+        ["سلطة عربية", 1],
+        ["سلطة جرجير", 1],
+        ["لبن زبادي", 1],
+        ["جاجيك (خيار بلبن)", 1],
+        ["طرشي (مخلل)", 1],
+        ["بطاطا", 1.0]
+
+    ]
+},
+
+{
+    title: "🥤 المشروبات",
+    items: [
+
+        ["بيبسي ماتريكس", 0.5],
+        ["سفن ماتريكس", 0.5],
+        ["مريندا ماتريكس", 0.5],
+        ["لبن شنينة", 0.5]
+    
+
+    ]
+}
+
+];
+
+
+/* ==================================================
+   مناطق التوصيل
+================================================== */
+
+const deliveryData = {
+
+    "الجاردنز": 2,
+    "السابع": 3,
+    "شارع عبدالله غوشة": 3,
+    "التامن": 3,
+    "السادس": 3,
+    "الصويفية": 3,
+    "المدينة الطبية": 3,
+    "الرونق": 3,
+    "شارع مكة": 3,
+    "ام اذنية": 3,
+    "ام السماق": 3,
+    "الكرسي": 3,
+    "دوار الكيلو": 3,
+    "دير غبار": 3,
+    "مدينة الحسين": 3,
+    "الجندويل": 3,
+    "الدوار الرابع": 3,
+    "الدوار الخامس": 3,
+    "الرابية": 3,
+    "شارع المدينة": 3,
+    "عبدون": 3,
+    "خلدا": 3,
+    "الشيمساني": 3,
+    "تلاع العلي": 3,
+    "وادي صقرة": 3,
+    "ضاحية الأمير الراشد": 3,
+    "العبدلي": 3,
+    "شارع الجامعة": 3,
+    "ضاحية الرشيد": 3,
+    "جبل الحسين": 3,
+    "صويلح": 3,
+    "الدوار الثالث": 3,
+    "الدوار الثاني": 3,
+    "المدينة الرياضية": 3,
+    "عرجان": 3,
+    "الاستقلال": 3.5,
+    "البيادر وادي السير": 3.5,
+    "الحمر": 4,
+    "حي المنصور": 4,
+    "الجبيهة": 3,
+    "الكمالية": 4,
+    "الظهير": 5,
+    "دابوق": 4,
+    "الويبدة": 3,
+    "جبل النزهة": 3,
+    "شارع الرينبو": 3,
+    "الدوار الأول": 3,
+    "ضاحية الأقصى": 3,
+    "طبربور": 3,
+    "ضاحية الأمير حسن": 3,
+    "جبل القصور": 5,
+    "جبل الزهور": 5,
+    "الجويدة": 5,
+    "المقابلين": 5,
+    "ضاحية الياسمين": 5,
+    "البنيات": 5,
+    "الشرق الأوسط": 5,
+    "وسط البلد": 5,
+    "خربة السوق": 5,
+    "حي نزال": 5,
+    "صافوط": 5,
+    "راس العين": 5,
+    "وادي الرمم": 5,
+    "شفابدران": 5,
+    "ابونصير": 5,
+    "ابوعلندا": 5,
+    "شارع الإذاعة": 5,
+    "عين الباشا": 5,
+    "ام النوارة": 5,
+    "ضاحية الحاج حسن": 5,
+    "بدر الجديدة": 5,
+    "جبل التاج": 5,
+    "الاشرفية": 5,
+    "جاوا": 5,
+    "الوحدات": 5,
+    "جبل النصر": 5,
+    "الهاشمي شمالي": 4,
+    "مرج الحمام": 5,
+    "ماركة الشمالية": 5,
+    "الفحيص": 5,
+    "القوسمية": 5,
+    "الهاشمي الجنوبي": 5,
+    "جبل الحديد": 5,
+    "اليادودة": 5,
+    "المستندة": 5,
+    "ناعور": 5,
+    "ماحص": 5
+
+};
+
+
+/* ==================================================
+   المتغيرات
+================================================== */
+
+const order = {};
+
+const masgoofFish = [];
+
+let orderType = "delivery";
+
+let deliveryPrice = 0;
+
+let discountPercent = 0;
+
+
+/* ==================================================
+   عناصر الصفحة
+================================================== */
+
+const menu =
+    document.getElementById("menu");
+
+const orderList =
+    document.getElementById("orderList");
+
+const customerArea =
+    document.getElementById("customerArea");
+
+const deliveryResult =
+    document.getElementById("deliveryResult");
+
+const discountSelect =
+    document.getElementById("discount");
+
+
+/* ==================================================
+   تنظيف الاسم
+================================================== */
+
+function normalizeName(name) {
+
+    return String(name || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/\s+([()])/g, "$1")
+        .replace(/([()])\s+/g, "$1");
+
+}
+
+
+/* ==================================================
+   إنشاء قائمة الأصناف
+================================================== */
+
+function renderMenu() {
+
+    menu.innerHTML = "";
+
+    menuData.forEach(function(section) {
+
+        const sectionElement =
+            document.createElement("div");
+
+        sectionElement.className = "section";
+
+
+        const title =
+            document.createElement("div");
+
+        title.className =
+            "section-title";
+
+        title.textContent =
+            section.title;
+
+        sectionElement.appendChild(title);
+
+
+        section.items.forEach(function(product) {
+
+            const name = product[0];
+
+            const price = product[1];
+
+
+            const item =
+                document.createElement("div");
+
+            item.className = "item";
+
+
+            const info =
+                document.createElement("div");
+
+
+            const itemName =
+                document.createElement("div");
+
+            itemName.className =
+                "item-name";
+
+            itemName.textContent =
+                name;
+
+
+            const priceElement =
+                document.createElement("div");
+
+            priceElement.className =
+                "price";
+
+            priceElement.textContent =
+                "السعر: " +
+                price +
+                " دينار";
+
+
+            info.appendChild(itemName);
+
+            info.appendChild(priceElement);
+
+
+            const buttons =
+                document.createElement("div");
+
+            buttons.className =
+                "buttons";
+
+
+            const minus =
+                document.createElement("button");
+
+            minus.className =
+                "minus";
+
+            minus.dataset.name =
+                name;
+
+            minus.dataset.price =
+                price;
+
+            minus.textContent =
+                "−";
+
+
+            const quantity =
+                document.createElement("span");
+
+            quantity.className =
+                "quantity";
+
+            quantity.textContent =
+                "0";
+
+
+            const plus =
+                document.createElement("button");
+
+            plus.className =
+                "plus";
+
+            plus.dataset.name =
+                name;
+
+            plus.dataset.price =
+                price;
+
+            plus.textContent =
+                "+";
+
+
+            buttons.appendChild(minus);
+
+            buttons.appendChild(quantity);
+
+            buttons.appendChild(plus);
+
+
+            item.appendChild(info);
+
+            item.appendChild(buttons);
+
+
+            sectionElement.appendChild(item);
+
+        });
+
+
+        menu.appendChild(sectionElement);
+
+    });
+
+
+    /* إضافة المسكوف */
+
+    const fishSection =
+        document.createElement("div");
+
+    fishSection.className =
+        "section";
+
+
+    const fishTitle =
+        document.createElement("div");
+
+    fishTitle.className =
+        "section-title";
+
+    fishTitle.textContent =
+        "🐟 قسم الأسماك";
+
+    fishSection.appendChild(fishTitle);
+
+
+    const fishItem =
+        document.createElement("div");
+
+    fishItem.className =
+        "item";
+
+
+    const fishInfo =
+        document.createElement("div");
+
+    fishInfo.style.flex = "1";
+
+    fishInfo.style.minWidth = "0";
+
+
+    const fishName =
+        document.createElement("div");
+
+    fishName.className =
+        "item-name";
+
+    fishName.textContent =
+        "سمك مسكوف";
+
+
+    const fishPrice =
+        document.createElement("div");
+
+    fishPrice.className =
+        "price";
+
+    fishPrice.textContent =
+        "9 دنانير للكيلو";
+
+
+    const fishBox =
+        document.createElement("div");
+
+    fishBox.className =
+        "masgoof-box";
+
+
+    const weightInput =
+        document.createElement("input");
+
+    weightInput.type =
+        "number";
+
+    weightInput.id =
+        "weight-masgoof";
+
+    weightInput.min =
+        "0.1";
+
+    weightInput.step =
+        "0.1";
+
+    weightInput.placeholder =
+        "وزن السمكة";
+
+
+    const unit =
+        document.createElement("span");
+
+    unit.className =
+        "masgoof-unit";
+
+    unit.textContent =
+        "كغم";
+
+
+    fishBox.appendChild(weightInput);
+
+    fishBox.appendChild(unit);
+
+
+    const note =
+        document.createElement("div");
+
+    note.className =
+        "weight-note";
+
+    note.textContent =
+        "مثال: 1.5 × 9 = 13.50 د.أ";
+
+
+    fishInfo.appendChild(fishName);
+
+    fishInfo.appendChild(fishPrice);
+
+    fishInfo.appendChild(fishBox);
+
+    fishInfo.appendChild(note);
+
+
+    const fishButtons =
+        document.createElement("div");
+
+    fishButtons.className =
+        "buttons";
+
+
+    const fishMinus =
+        document.createElement("button");
+
+    fishMinus.className =
+        "minus";
+
+    fishMinus.id =
+        "masgoof-minus";
+
+    fishMinus.dataset.name =
+        "سمك مسكوف";
+
+    fishMinus.dataset.price =
+        "9";
+
+    /*
+     * مهم:
+     * لا يوجد disabled هنا.
+     */
+
+    fishMinus.textContent =
+        "−";
+
+
+    const fishQuantity =
+        document.createElement("span");
+
+    fishQuantity.className =
+        "quantity";
+
+    fishQuantity.id =
+        "qty-masgoof";
+
+    fishQuantity.textContent =
+        "0";
+
+
+    const fishPlus =
+        document.createElement("button");
+
+    fishPlus.className =
+        "plus";
+
+    fishPlus.id =
+        "masgoof-plus";
+
+    fishPlus.dataset.name =
+        "سمك مسكوف";
+
+    fishPlus.dataset.price =
+        "9";
+
+    fishPlus.textContent =
+        "+";
+
+
+    fishButtons.appendChild(fishMinus);
+
+    fishButtons.appendChild(fishQuantity);
+
+    fishButtons.appendChild(fishPlus);
+
+
+    fishItem.appendChild(fishInfo);
+
+    fishItem.appendChild(fishButtons);
+
+
+    fishSection.appendChild(fishItem);
+
+
+    menu.appendChild(fishSection);
+
+}
+
+
+/* ==================================================
+   إضافة المسكوف بعد قسم الأسماك
+================================================== */
+
+function addFishNormalItems() {
+
+    const fishSection =
+        menu.querySelectorAll(".section")[6];
+
+    if (!fishSection) return;
+
+    const items = [
+
+        ["وجبة زبيدي مع أرز", 8],
+        ["وجبة دنيس مع الأرز", 8]
+
+    ];
+
+    items.forEach(function(product) {
+
+        const name = product[0];
+
+        const price = product[1];
+
+
+        const item =
+            document.createElement("div");
+
+        item.className =
+            "item";
+
+
+        const info =
+            document.createElement("div");
+
+
+        const nameElement =
+            document.createElement("div");
+
+        nameElement.className =
+            "item-name";
+
+        nameElement.textContent =
+            name;
+
+
+        const priceElement =
+            document.createElement("div");
+
+        priceElement.className =
+            "price";
+
+        priceElement.textContent =
+            "السعر: " +
+            price +
+            " دينار";
+
+
+        info.appendChild(nameElement);
+
+        info.appendChild(priceElement);
+
+
+        const buttons =
+            document.createElement("div");
+
+        buttons.className =
+            "buttons";
+
+
+        const minus =
+            document.createElement("button");
+
+        minus.className =
+            "minus";
+
+        minus.dataset.name =
+            name;
+
+        minus.dataset.price =
+            price;
+
+        minus.textContent =
+            "−";
+
+
+        const quantity =
+            document.createElement("span");
+
+        quantity.className =
+            "quantity";
+
+        quantity.textContent =
+            "0";
+
+
+        const plus =
+            document.createElement("button");
+
+        plus.className =
+            "plus";
+
+        plus.dataset.name =
+            name;
+
+        plus.dataset.price =
+            price;
+
+        plus.textContent =
+            "+";
+
+
+        buttons.appendChild(minus);
+
+        buttons.appendChild(quantity);
+
+        buttons.appendChild(plus);
+
+
+        item.appendChild(info);
+
+        item.appendChild(buttons);
+
+
+        fishSection.appendChild(item);
+
+    });
+
+}
+
+
+/* ==================================================
+   نوع الطلب
+================================================== */
+
+document
+.querySelectorAll(".type-btn")
+.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        document
+        .querySelectorAll(".type-btn")
+        .forEach(function(btn) {
+
+            btn.classList.remove("active");
+
+        });
+
+
+        this.classList.add("active");
+
+
+        orderType =
+            this.dataset.type;
+
+
+        const deliveryFields =
+            document.getElementById(
+                "deliveryFields"
+            );
+
+
+        if (orderType === "delivery") {
+
+            deliveryFields.style.display =
+                "block";
+
+        } else {
+
+            deliveryFields.style.display =
+                "none";
+
+            deliveryPrice = 0;
+
+        }
+
+
+        updateOrder();
+
+    });
+
+});
+
+
+/* ==================================================
+   قائمة المناطق
+================================================== */
+
+const deliveryAreas =
+    document.getElementById(
+        "deliveryAreas"
+    );
+
+
+Object.keys(deliveryData)
+.forEach(function(area) {
+
+    const option =
+        document.createElement("option");
+
+    option.value =
+        area;
+
+    deliveryAreas.appendChild(option);
+
+});
+
+
+/* ==================================================
+   التوصيل
+================================================== */
+
+customerArea.addEventListener(
+    "input",
+    function() {
+
+        const search =
+            normalizeName(this.value);
+
+
+        if (search === "") {
+
+            deliveryPrice = 0;
+
+            deliveryResult.className =
+                "delivery-result";
+
+            deliveryResult.innerHTML =
+                "اكتب اسم المنطقة لحساب التوصيل";
+
+            updateOrder();
+
+            return;
+
+        }
+
+
+        const area =
+            Object.keys(deliveryData)
+            .find(function(key) {
+
+                return normalizeName(key) === search;
+
+            });
+
+
+        if (area) {
+
+            deliveryPrice =
+                Number(deliveryData[area]);
+
+
+            deliveryResult.className =
+                "delivery-result";
+
+
+            deliveryResult.innerHTML =
+                area +
+                "<br>" +
+                '<span class="delivery-price">' +
+                "🚚 " +
+                deliveryPrice.toFixed(2) +
+                " د.أ" +
+                "</span>";
+
+        } else {
+
+            deliveryPrice = 0;
+
+
+            deliveryResult.className =
+                "delivery-result delivery-error";
+
+
+            deliveryResult.innerHTML =
+                "❌ المنطقة غير موجودة";
+
+        }
+
+
+        updateOrder();
+
+    }
+);
+
+
+/* ==================================================
+   الخصم
+================================================== */
+
+discountSelect.addEventListener(
+    "change",
+    function() {
+
+        discountPercent =
+            Number(this.value);
+
+        updateOrder();
+
+    }
+);
+
+
+function calculateDiscount(subtotal) {
+
+    return subtotal *
+        (discountPercent / 100);
+
+}
+
+
+/* ==================================================
+   تحديث كمية الصنف
+================================================== */
+
+function updateNormalQuantity(name) {
+
+    const normalizedName =
+        normalizeName(name);
+
+
+    document
+    .querySelectorAll(".plus, .minus")
+    .forEach(function(button) {
+
+        const buttonName =
+            normalizeName(
+                button.getAttribute("data-name")
+            );
+
+
+        if (buttonName === normalizedName) {
+
+            const itemBox =
+                button.closest(".item");
+
+
+            if (!itemBox) return;
+
+
+            const quantity =
+                itemBox.querySelector(
+                    ".quantity"
+                );
+
+
+            if (quantity) {
+
+                const item =
+                    findOrderItem(name);
+
+
+                quantity.textContent =
+                    item
+                    ? item.quantity
+                    : 0;
+
+            }
+
+        }
+
+    });
+
+}
+
+
+/* ==================================================
+   البحث عن الصنف
+================================================== */
+
+function findOrderItem(name) {
+
+    const normalizedName =
+        normalizeName(name);
+
+
+    for (const key in order) {
+
+        if (
+            normalizeName(key) ===
+            normalizedName
+        ) {
+
+            return order[key];
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+/* ==================================================
+   تحديث زر الناقص
+==================================================
+
+   هنا التعديل الأساسي:
+
+   الزر لا يتم تعطيله أبداً.
+================================================== */
+
+function updateMinusButton(name, quantity) {
+
+    const normalizedName =
+        normalizeName(name);
+
+
+    document
+    .querySelectorAll(".minus")
+    .forEach(function(button) {
+
+        const buttonName =
+            normalizeName(
+                button.getAttribute("data-name")
+            );
+
+
+        if (buttonName === normalizedName) {
+
+            /*
+             * يبقى الزر فعال وأحمر دائماً.
+             */
+            button.disabled = false;
+
+        }
+
+    });
+
+}
+
+
+/* ==================================================
+   أزرار الأصناف
+================================================== */
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const button =
+            event.target.closest(
+                ".plus, .minus"
+            );
+
+
+        if (!button) return;
+
+
+        const name =
+            normalizeName(
+                button.getAttribute("data-name")
+            );
+
+
+        const price =
+            Number(
+                button.getAttribute("data-price")
+            );
+
+
+        /* ==========================================
+           المسكوف
+        ========================================== */
+
+        if (name === "سمك مسكوف") {
+
+            if (
+                button.classList.contains("plus")
+            ) {
+
+                const weightInput =
+                    document.getElementById(
+                        "weight-masgoof"
+                    );
+
+
+                const weight =
+                    Number(weightInput.value);
+
+
+                if (
+                    !weight ||
+                    weight <= 0
+                ) {
+
+                    alert(
+                        "يرجى إدخال وزن السمكة بالكيلو أولاً."
+                    );
+
+                    weightInput.focus();
+
+                    return;
+
+                }
+
+
+                const fishPrice =
+                    weight * 9;
+
+
+                masgoofFish.push({
+
+                    weight: weight,
+
+                    pricePerKg: 9,
+
+                    total: fishPrice
+
+                });
+
+
+                updateMasgoofQuantity();
+
+                updateOrder();
+
+
+                weightInput.value = "";
+
+                weightInput.focus();
+
+
+                return;
+
+            }
+
+
+            if (
+                button.classList.contains("minus")
+            ) {
+
+                if (
+                    masgoofFish.length > 0
+                ) {
+
+                    masgoofFish.pop();
+
+                }
+
+
+                updateMasgoofQuantity();
+
+                updateOrder();
+
+
+                return;
+
+            }
+
+        }
+
+
+        /* ==========================================
+           الأصناف العادية
+        ========================================== */
+
+        let existingKey = null;
+
+
+        for (const key in order) {
+
+            if (
+                normalizeName(key) ===
+                normalizeName(name)
+            ) {
+
+                existingKey = key;
+
+                break;
+
+            }
+
+        }
+
+
+        const orderKey =
+            existingKey || name;
+
+
+        if (!order[orderKey]) {
+
+            order[orderKey] = {
+
+                price: price,
+
+                quantity: 0
+
+            };
+
+        }
+
+
+        if (
+            button.classList.contains("plus")
+        ) {
+
+            order[orderKey].quantity++;
+
+        } else {
+
+            /*
+             * الناقص يعمل دائماً،
+             * لكن لا يسمح بالذهاب إلى -1.
+             */
+
+            if (
+                order[orderKey].quantity > 0
+            ) {
+
+                order[orderKey].quantity--;
+
+            }
+
+        }
+
+
+        updateNormalQuantity(
+            orderKey
+        );
+
+
+        updateMinusButton(
+            orderKey,
+            order[orderKey].quantity
+        );
+
+
+        updateOrder();
+
+    }
+);
+
+
+/* ==================================================
+   كمية المسكوف
+================================================== */
+
+function updateMasgoofQuantity() {
+
+    const quantity =
+        document.getElementById(
+            "qty-masgoof"
+        );
+
+
+    quantity.textContent =
+        masgoofFish.length;
+
+
+    const minus =
+        document.getElementById(
+            "masgoof-minus"
+        );
+
+
+    /*
+     * يبقى أحمر وفعال دائماً.
+     */
+    minus.disabled = false;
+
+}
+
+
+/* ==================================================
+   سعر المسكوف
+================================================== */
+
+function getMasgoofTotal() {
+
+    return masgoofFish.reduce(
+        function(total, fish) {
+
+            return total + fish.total;
+
+        },
+        0
+    );
+
+}
+
+
+/* ==================================================
+   تحديث الأوردر
+================================================== */
+
+function updateOrder() {
+
+    orderList.innerHTML = "";
+
+
+    let subtotal = 0;
+
+    let count = 0;
+
+
+    /* ==========================================
+       المسكوف
+    ========================================== */
+
+    if (
+        masgoofFish.length > 0
+    ) {
+
+        count++;
+
+
+        const masgoofTotal =
+            getMasgoofTotal();
+
+
+        subtotal +=
+            masgoofTotal;
+
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "order-item";
+
+
+        const nameElement =
+            document.createElement("span");
+
+        nameElement.className =
+            "order-item-name";
+
+        nameElement.textContent =
+            "🐟 سمك مسكوف";
+
+
+        const quantityElement =
+            document.createElement("span");
+
+        quantityElement.className =
+            "order-item-qty";
+
+        quantityElement.textContent =
+            "عدد السمك: " +
+            masgoofFish.length;
+
+
+        const priceElement =
+            document.createElement("span");
+
+        priceElement.className =
+            "order-item-price";
+
+        priceElement.textContent =
+            masgoofTotal.toFixed(2) +
+            " د";
+
+
+        const deleteButton =
+            document.createElement("button");
+
+        deleteButton.className =
+            "delete-item";
+
+        deleteButton.textContent =
+            "🗑️";
+
+
+        deleteButton.addEventListener(
+            "click",
+            function() {
+
+                masgoofFish.length = 0;
+
+                updateMasgoofQuantity();
+
+                updateOrder();
+
+            }
+        );
+
+
+        row.appendChild(nameElement);
+
+        row.appendChild(quantityElement);
+
+        row.appendChild(priceElement);
+
+        row.appendChild(deleteButton);
+
+
+        orderList.appendChild(row);
+
+
+        const details =
+            document.createElement("div");
+
+        details.className =
+            "masgoof-order";
+
+
+        masgoofFish.forEach(
+            function(fish, index) {
+
+                const line =
+                    document.createElement("div");
+
+                line.className =
+                    "masgoof-line";
+
+
+                const left =
+                    document.createElement("span");
+
+                left.textContent =
+                    "سمكة " +
+                    (index + 1) +
+                    ": " +
+                    fish.weight.toFixed(2) +
+                    " كغم";
+
+
+                const right =
+                    document.createElement("span");
+
+                right.textContent =
+                    fish.weight.toFixed(2) +
+                    " × " +
+                    fish.pricePerKg +
+                    " = " +
+                    fish.total.toFixed(2) +
+                    " د";
+
+
+                line.appendChild(left);
+
+                line.appendChild(right);
+
+
+                details.appendChild(line);
+
+            }
+        );
+
+
+        orderList.appendChild(details);
+
+    }
+
+
+    /* ==========================================
+       الأصناف العادية
+    ========================================== */
+
+    for (const name in order) {
+
+        const item =
+            order[name];
+
+
+        if (
+            item.quantity > 0
+        ) {
+
+            count++;
+
+
+            const itemTotal =
+                item.quantity *
+                item.price;
+
+
+            subtotal +=
+                itemTotal;
+
+
+            const row =
+                document.createElement("div");
+
+            row.className =
+                "order-item";
+
+
+            const nameElement =
+                document.createElement("span");
+
+            nameElement.className =
+                "order-item-name";
+
+            nameElement.textContent =
+                name;
+
+
+            const quantityElement =
+                document.createElement("span");
+
+            quantityElement.className =
+                "order-item-qty";
+
+            quantityElement.textContent =
+                "الكمية: " +
+                item.quantity;
+
+
+            const priceElement =
+                document.createElement("span");
+
+            priceElement.className =
+                "order-item-price";
+
+            priceElement.textContent =
+                itemTotal.toFixed(2) +
+                " د";
+
+
+            const deleteButton =
+                document.createElement("button");
+
+            deleteButton.className =
+                "delete-item";
+
+            deleteButton.textContent =
+                "🗑️";
+
+
+            deleteButton.addEventListener(
+                "click",
+                function() {
+
+                    deleteItem(name);
+
+                }
+            );
+
+
+            row.appendChild(nameElement);
+
+            row.appendChild(quantityElement);
+
+            row.appendChild(priceElement);
+
+            row.appendChild(deleteButton);
+
+
+            orderList.appendChild(row);
+
+        }
+
+    }
+
+
+    if (count === 0) {
+
+        orderList.innerHTML = `
+            <div class="empty">
+                لم يتم اختيار أي صنف بعد
+            </div>
+        `;
+
+    }
+
+
+    /* ==========================================
+       الحساب
+    ========================================== */
+
+    const discountAmount =
+        calculateDiscount(subtotal);
+
+
+    const afterDiscount =
+        subtotal -
+        discountAmount;
+
+
+    const finalTotal =
+        afterDiscount +
+        deliveryPrice;
+
+
+    document.getElementById(
+        "subtotal"
+    ).textContent =
+        subtotal.toFixed(2);
+
+
+    document.getElementById(
+        "discountAmount"
+    ).textContent =
+        discountAmount.toFixed(2);
+
+
+    document.getElementById(
+        "deliveryTotal"
+    ).textContent =
+        deliveryPrice.toFixed(2);
+
+
+    document.getElementById(
+        "finalTotal"
+    ).textContent =
+        finalTotal.toFixed(2);
+
+
+    document.getElementById(
+        "total"
+    ).textContent =
+        finalTotal.toFixed(2);
+
+
+    const discountInfo =
+        document.getElementById(
+            "discountInfo"
+        );
+
+
+    if (
+        discountPercent > 0
+    ) {
+
+        discountInfo.innerHTML =
+            "🏷️ خصم " +
+            discountPercent +
+            "% = " +
+            discountAmount.toFixed(2) +
+            " دينار";
+
+    } else {
+
+        discountInfo.innerHTML =
+            "لا يوجد خصم";
+
+    }
+
+}
+
+
+/* ==================================================
+   حذف صنف
+================================================== */
+
+function deleteItem(name) {
+
+    let keyToDelete = null;
+
+
+    for (const key in order) {
+
+        if (
+            normalizeName(key) ===
+            normalizeName(name)
+        ) {
+
+            keyToDelete = key;
+
+            break;
+
+        }
+
+    }
+
+
+    if (!keyToDelete) {
+
+        return;
+
+    }
+
+
+    order[keyToDelete].quantity = 0;
+
+
+    updateNormalQuantity(
+        keyToDelete
+    );
+
+
+    /*
+     * لا نعطل زر الناقص.
+     */
+    updateMinusButton(
+        keyToDelete,
+        0
+    );
+
+
+    updateOrder();
+
+}
+
+
+/* ==================================================
+   البحث
+================================================== */
+
+document
+.getElementById("search")
+.addEventListener(
+    "input",
+    function() {
+
+        const text =
+            normalizeName(
+                this.value
+            ).toLowerCase();
+
+
+        document
+        .querySelectorAll(".item")
+        .forEach(function(item) {
+
+            const nameElement =
+                item.querySelector(
+                    ".item-name"
+                );
+
+
+            if (!nameElement) {
+
+                return;
+
+            }
+
+
+            const name =
+                normalizeName(
+                    nameElement.textContent
+                ).toLowerCase();
+
+
+            if (
+                name.includes(text)
+            ) {
+
+                item.style.display =
+                    "flex";
+
+            } else {
+
+                item.style.display =
+                    "none";
+
+            }
+
+        });
+
+    }
+);
+
+
+/* ==================================================
+   إظهار الكل
+================================================== */
+
+function showAllItems() {
+
+    document
+    .querySelectorAll(".item")
+    .forEach(function(item) {
+
+        item.style.display =
+            "flex";
+
+    });
+
+
+    document
+    .getElementById("search")
+    .value = "";
+
+}
+
+
+/* ==================================================
+   تصفير الأوردر
+================================================== */
+
+function resetOrder() {
+
+    for (const name in order) {
+
+        order[name].quantity = 0;
+
+        updateNormalQuantity(name);
+
+        updateMinusButton(
+            name,
+            0
+        );
+
+    }
+
+
+    masgoofFish.length = 0;
+
+
+    updateMasgoofQuantity();
+
+
+    document
+    .getElementById(
+        "weight-masgoof"
+    )
+    .value = "";
+
+
+    document
+    .getElementById(
+        "customerPhone"
+    )
+    .value = "";
+
+
+    document
+    .getElementById(
+        "customerArea"
+    )
+    .value = "";
+
+
+    deliveryPrice = 0;
+
+    discountPercent = 0;
+
+
+    document
+    .getElementById(
+        "discount"
+    )
+    .value = "0";
+
+
+    deliveryResult.className =
+        "delivery-result";
+
+
+    deliveryResult.innerHTML =
+        "اكتب اسم المنطقة لحساب التوصيل";
+
+
+    orderType =
+        "delivery";
+
+
+    document
+    .querySelectorAll(".type-btn")
+    .forEach(function(btn) {
+
+        btn.classList.remove(
+            "active"
+        );
+
+    });
+
+
+    document
+    .querySelector(
+        '.type-btn[data-type="delivery"]'
+    )
+    .classList.add("active");
+
+
+    document
+    .getElementById(
+        "deliveryFields"
+    )
+    .style.display =
+        "block";
+
+
+    showAllItems();
+
+
+    updateOrder();
+
+}
+
+
+/* ==================================================
+   تجهيز الطباعة
+================================================== */
+
+function preparePrint() {
+
+    const printItems =
+        document.getElementById(
+            "printItems"
+        );
+
+
+    printItems.innerHTML = "";
+
+
+    let subtotal = 0;
+
+    let hasItems = false;
+
+
+    /* ==========================================
+       المسكوف
+    ========================================== */
+
+    if (
+        masgoofFish.length > 0
+    ) {
+
+        hasItems = true;
+
+
+        const masgoofTotal =
+            getMasgoofTotal();
+
+
+        subtotal +=
+            masgoofTotal;
+
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "print-item";
+
+
+        const nameSpan =
+            document.createElement("span");
+
+        nameSpan.textContent =
+            "🐟 سمك مسكوف (" +
+            masgoofFish.length +
+            " سمكة)";
+
+
+        const priceSpan =
+            document.createElement("span");
+
+        priceSpan.textContent =
+            masgoofTotal.toFixed(2) +
+            " د";
+
+
+        row.appendChild(nameSpan);
+
+        row.appendChild(priceSpan);
+
+
+        printItems.appendChild(row);
+
+
+        const details =
+            document.createElement("div");
+
+        details.className =
+            "print-fish-details";
+
+
+        masgoofFish.forEach(
+            function(fish, index) {
+
+                const fishLine =
+                    document.createElement("div");
+
+                fishLine.className =
+                    "print-fish-line";
+
+
+                const fishName =
+                    document.createElement("span");
+
+                fishName.textContent =
+                    "سمكة " +
+                    (index + 1) +
+                    ": " +
+                    fish.weight.toFixed(2) +
+                    " كغم";
+
+
+                const fishPrice =
+                    document.createElement("span");
+
+                fishPrice.textContent =
+                    fish.weight.toFixed(2) +
+                    " × " +
+                    fish.pricePerKg +
+                    " = " +
+                    fish.total.toFixed(2) +
+                    " د";
+
+
+                fishLine.appendChild(fishName);
+
+                fishLine.appendChild(fishPrice);
+
+
+                details.appendChild(fishLine);
+
+            }
+        );
+
+
+        printItems.appendChild(details);
+
+    }
+
+
+    /* ==========================================
+       الأصناف العادية
+    ========================================== */
+
+    for (const name in order) {
+
+        const item =
+            order[name];
+
+
+        if (
+            item.quantity > 0
+        ) {
+
+            hasItems = true;
+
+
+            const itemTotal =
+                item.quantity *
+                item.price;
+
+
+            subtotal +=
+                itemTotal;
+
+
+            const row =
+                document.createElement("div");
+
+            row.className =
+                "print-item";
+
+
+            const nameSpan =
+                document.createElement("span");
+
+            nameSpan.textContent =
+                name;
+
+
+            const priceSpan =
+                document.createElement("span");
+
+            priceSpan.textContent =
+                item.quantity +
+                " × " +
+                item.price.toFixed(2) +
+                " = " +
+                itemTotal.toFixed(2) +
+                " د";
+
+
+            row.appendChild(nameSpan);
+
+            row.appendChild(priceSpan);
+
+
+            printItems.appendChild(row);
+
+        }
+
+    }
+
+
+    if (!hasItems) {
+
+        alert(
+            "الأوردر فارغ، اختر صنف أولاً."
+        );
+
+        return false;
+
+    }
+
+
+    /* ==========================================
+       نوع الطلب
+    ========================================== */
+
+    let typeText = "";
+
+
+    if (
+        orderType === "delivery"
+    ) {
+
+        typeText =
+            "🚚 توصيل";
+
+    } else if (
+        orderType === "hall"
+    ) {
+
+        typeText =
+            "🪑 صالة";
+
+    } else {
+
+        typeText =
+            "📦 استلام";
+
+    }
+
+
+    document
+    .getElementById(
+        "printOrderType"
+    )
+    .textContent =
+        typeText;
+
+
+    /* ==========================================
+       الهاتف
+    ========================================== */
+
+    const phone =
+        document
+        .getElementById(
+            "customerPhone"
+        )
+        .value
+        .trim();
+
+
+    document
+    .getElementById(
+        "printPhone"
+    )
+    .textContent =
+        phone || "غير مسجل";
+
+
+    /* ==========================================
+       التوصيل
+    ========================================== */
+
+    if (
+        orderType === "delivery"
+    ) {
+
+        const area =
+            normalizeName(
+                customerArea.value
+            );
+
+
+        if (!area) {
+
+            alert(
+                "يرجى كتابة منطقة التوصيل."
+            );
+
+            return false;
+
+        }
+
+
+        const matchedArea =
+            Object.keys(deliveryData)
+            .find(function(key) {
+
+                return normalizeName(key) === area;
+
+            });
+
+
+        if (!matchedArea) {
+
+            alert(
+                "منطقة التوصيل غير موجودة."
+            );
+
+            return false;
+
+        }
+
+
+        deliveryPrice =
+            Number(
+                deliveryData[
+                    matchedArea
+                ]
+            );
+
+
+        document
+        .getElementById(
+            "printAreaName"
+        )
+        .textContent =
+            matchedArea;
+
+
+        document
+        .getElementById(
+            "printDelivery"
+        )
+        .textContent =
+            deliveryPrice.toFixed(2) +
+            " د.أ";
+
+
+        document
+        .getElementById(
+            "printAreaRow"
+        )
+        .style.display =
+            "block";
+
+
+        document
+        .getElementById(
+            "printDeliveryRow"
+        )
+        .style.display =
+            "block";
+
+
+        document
+        .getElementById(
+            "printPhoneRow"
+        )
+        .style.display =
+            "block";
+
+    } else {
+
+        deliveryPrice = 0;
+
+
+        document
+        .getElementById(
+            "printAreaRow"
+        )
+        .style.display =
+            "none";
+
+
+        document
+        .getElementById(
+            "printDeliveryRow"
+        )
+        .style.display =
+            "none";
+
+
+        document
+        .getElementById(
+            "printPhoneRow"
+        )
+        .style.display =
+            "none";
+
+    }
+
+
+    /* ==========================================
+       الخصم
+    ========================================== */
+
+    const discountAmount =
+        calculateDiscount(
+            subtotal
+        );
+
+
+    const grandTotal =
+        subtotal -
+        discountAmount +
+        deliveryPrice;
+
+
+    document
+    .getElementById(
+        "printSubtotal"
+    )
+    .textContent =
+        subtotal.toFixed(2);
+
+
+    document
+    .getElementById(
+        "printDiscount"
+    )
+    .textContent =
+        discountAmount.toFixed(2);
+
+
+    document
+    .getElementById(
+        "printDelivery2"
+    )
+    .textContent =
+        deliveryPrice.toFixed(2);
+
+
+    document
+    .getElementById(
+        "printTotal"
+    )
+    .textContent =
+        grandTotal.toFixed(2);
+
+
+    /* ==========================================
+       التاريخ
+    ========================================== */
+
+    const now =
+        new Date();
+
+
+    document
+    .getElementById(
+        "printDate"
+    )
+    .textContent =
+        "التاريخ: " +
+        now.toLocaleDateString(
+            "ar-IQ"
+        ) +
+        "   الوقت: " +
+        now.toLocaleTimeString(
+            "ar-IQ"
+        );
+
+
+    return true;
+
+}
+
+
+/* ==================================================
+   زر الطباعة
+================================================== */
+
+document
+.getElementById("printOrder")
+.addEventListener(
+    "click",
+    function() {
+
+        if (
+            !preparePrint()
+        ) {
+
+            return;
+
+        }
+
+
+        window.print();
+
+    }
+);
+
+
+/* ==================================================
+   بعد الطباعة
+================================================== */
+
+window.addEventListener(
+    "afterprint",
+    function() {
+
+        resetOrder();
+
+    }
+);
+
+
+/* ==================================================
+   تشغيل الصفحة
+================================================== */
+
+renderMenu();
+
+addFishNormalItems();
+
+showAllItems();
+
+updateMasgoofQuantity();
+
+updateOrder();
+
+
+</script>
+
+</body>
+
+</html>
